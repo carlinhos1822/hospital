@@ -1,36 +1,264 @@
 <!DOCTYPE html>
-<html>
-<head><link rel="stylesheet" href="style3.css"></head>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Atendimento - Hospital Pokémon</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #e9f3ff, #fff0f0);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 25px 15px;
+      color: #263445;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: white;
+      padding: 35px;
+      border-radius: 20px;
+      border: 2px solid #e3eaf2;
+      box-shadow: 0 12px 35px rgba(35, 70, 110, 0.13);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 9px;
+      background: linear-gradient(90deg, #e63946 50%, #2878ce 50%);
+    }
+
+    .page-header {
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #edf1f5;
+    }
+
+    .pokemon-logo {
+      width: 85px;
+      height: 85px;
+      background: #e63946;
+      border: 6px solid white;
+      outline: 3px solid #263445;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin: 0 auto 16px;
+    }
+
+    .page-header h2 {
+      color: #e63946;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .page-header p {
+      color: #718096;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #dce5ef;
+      border-radius: 10px;
+      background: #f8fbff;
+      color: #263445;
+      font-size: 15px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2878ce;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(40, 120, 206, 0.12);
+    }
+
+    input[type="file"] {
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #34445a;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #e9f3ff;
+      color: #2878ce;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: #2878ce;
+      color: white;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e63946, #c82333);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 5px 12px rgba(230, 57, 70, 0.2);
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #2878ce, #175ca8);
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #mensagem {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 15px 10px;
+        align-items: flex-start;
+      }
+
+      .container {
+        padding: 25px 20px;
+        margin-top: 10px;
+      }
+
+      .page-header h2 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
 <body>
-<div class="container">
-<h2>Atendimento</h2>
+  <div class="container">
+    <header class="page-header">
+      <div class="pokemon-logo">⚡</div>
+      <h2>🏥 Cadastro de Atendimento</h2>
+      <p>Hospital Pokémon</p>
+    </header>
 
-<input id="nome" placeholder="Nome">
-<input id="cpf" placeholder="CPF">
+    <input id="nome" type="text" placeholder="Nome completo" required>
 
-<select id="tipo">
-  <option>Convenio</option>
-  <option>Particular</option>
-</select>
+    <input id="cpf" type="text" placeholder="CPF">
 
-<input type="file" id="foto">
+    <select id="tipo">
+      <option value="Convenio">Convênio</option>
+      <option value="Particular">Particular</option>
+    </select>
 
-<button onclick="cadastrar()">Cadastrar</button>
-</div>
+    <input type="file" id="foto" accept="image/*">
 
-<script>
-function cadastrar(){
- fetch("http://localhost:3000/atendimento",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body: JSON.stringify({
-    nome: nome.value,
-    cpf: cpf.value,
-    tipo: tipo.value
-  })
- });
- alert("Paciente enviado para triagem");
-}
-</script>
+    <button type="button" onclick="cadastrar()">
+      Cadastrar paciente
+    </button>
+
+    <p id="mensagem"></p>
+  </div>
+
+  <script>
+    async function cadastrar() {
+      const nome = document.getElementById("nome").value.trim();
+      const cpf = document.getElementById("cpf").value.trim();
+      const tipo = document.getElementById("tipo").value;
+      const mensagem = document.getElementById("mensagem");
+
+      if (!nome) {
+        alert("Digite o nome do paciente.");
+        return;
+      }
+
+      try {
+        mensagem.textContent = "Salvando paciente...";
+
+        const resposta = await fetch("/atendimento", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            nome,
+            cpf,
+            tipo,
+            status: "triagem"
+          })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro || dados.mensagem || "Erro ao cadastrar paciente."
+          );
+        }
+
+        mensagem.textContent = "Paciente cadastrado com sucesso!";
+        mensagem.style.color = "green";
+
+        alert("Paciente cadastrado com sucesso!");
+
+        document.getElementById("nome").value = "";
+        document.getElementById("cpf").value = "";
+        document.getElementById("tipo").selectedIndex = 0;
+        document.getElementById("foto").value = "";
+
+      } catch (erro) {
+        console.error("Erro no cadastro:", erro);
+
+        mensagem.textContent =
+          "Não foi possível cadastrar. Verifique o servidor.";
+        mensagem.style.color = "red";
+
+        alert("Erro ao cadastrar: " + erro.message);
+      }
+    }
+  </script>
 </body>
 </html>

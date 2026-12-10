@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoxarifado - Hospital Pokémon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --red: #e63946;
+            --red-dark: #c82333;
+            --blue: #2878ce;
+            --blue-dark: #175ca8;
+            --dark: #263445;
+            --slate-700: #34445a;
+            --slate-500: #718096;
+            --slate-400: #8795a7;
+            --border: #dce8f5;
+            --border-soft: #edf1f5;
+            --bg-card-soft: #f7faff;
+            --bg-input: #f8fbff;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e9f3ff, #fff0f0);
+            color: var(--dark);
+            padding-bottom: 40px;
+        }
+
+        .navbar {
+            background: #ffffff;
+            border-bottom: 2px solid #e3eaf2;
+            box-shadow: 0 8px 25px rgba(35, 70, 110, 0.08);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .navbar::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #e63946 50%, #2878ce 50%);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            width: 54px;
+            height: 54px;
+            background: #e63946;
+            border: 4px solid #ffffff;
+            outline: 2px solid #263445;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(35, 70, 110, 0.14);
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .nav-brand h1 {
+            color: #e63946;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .nav-brand span {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-pill {
+            background: #f7faff;
+            border: 1px solid #dce8f5;
+            color: #263445;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-nav {
+            display: inline-block;
+            text-decoration: none;
+            color: #2878ce;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: #f7faff;
+            border: 1px solid #dce8f5;
+            transition: 0.3s;
+        }
+
+        .btn-nav:hover {
+            color: #e63946;
+            border-color: #e63946;
+            background: #fff8f8;
+            transform: translateX(-3px);
+        }
+
+        .conteiner {
+            width: 100%;
+            max-width: 1280px;
+            margin: 26px auto 0;
+            padding: 0 20px;
+        }
+
+        .alerta-estoque {
+            background: #fff5f5;
+            border: 1px solid #f5c2c7;
+            border-left: 5px solid #e63946;
+            color: #9b1c26;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(230, 57, 70, 0.1);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 2px solid #e3eaf2;
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 10px 25px rgba(35, 70, 110, 0.08);
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(40, 80, 130, 0.14);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            flex-shrink: 0;
+            border: 1px solid #dce8f5;
+        }
+
+        .stat-icon.purple {
+            background: #eef5ff;
+            color: #2878ce;
+            font-size: 12px;
+        }
+
+        .stat-icon.green {
+            background: #ecfdf3;
+            color: #15803d;
+            font-size: 20px;
+        }
+
+        .stat-icon.orange {
+            background: #fffbeb;
+            color: #b45309;
+            font-size: 20px;
+        }
+
+        .stat-icon.red {
+            background: #fff0f0;
+            color: #e63946;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #263445;
+            line-height: 1.15;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #718096;
+            margin-top: 3px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 2px solid #e3eaf2;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(35, 70, 110, 0.13);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 7px;
+            background: linear-gradient(90deg, #e63946 50%, #2878ce 50%);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 22px 24px 14px;
+            border-bottom: 2px solid #edf1f5;
+        }
+
+        .card-header h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: #263445;
+        }
+
+        .card-body {
+            padding: 20px 24px 24px;
+        }
+
+        .entrada-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f7faff;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid #dce8f5;
+        }
+
+        .tab-btn,
+        .tab-bnt {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #34445a;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: none;
+        }
+
+        .tab-btn:hover,
+        .tab-bnt:hover {
+            color: #2878ce;
+            background: #ffffff;
+            transform: none;
+        }
+
+        .tab-btn.active,
+        .tab-bnt.active {
+            background: linear-gradient(135deg, #e63946, #c82333);
+            color: #ffffff;
+            box-shadow: 0 5px 12px rgba(230, 57, 70, 0.22);
+        }
+
+        .tab-btn.active:hover,
+        .tab-bnt.active:hover {
+            background: linear-gradient(135deg, #2878ce, #175ca8);
+            color: #ffffff;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #34445a;
+        }
+
+        label small {
+            font-weight: 600;
+            color: #718096;
+        }
+
+        input,
+        select,
+        .form-control,
+        .search-input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 2px solid #dce5ef;
+            border-radius: 10px;
+            background: #f8fbff;
+            color: #263445;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        .form-control:focus,
+        .search-input:focus {
+            border-color: #2878ce;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(40, 120, 206, 0.12);
+        }
+
+        button,
+        .btn-full,
+        .btn-purple,
+        .btn-sm,
+        .btn-secondary,
+        .btn-sencodary,
+        .btn-success,
+        .btn-sucess,
+        .btn-danger-sm {
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-full,
+        .btn-purple {
+            width: 100%;
+            margin-top: 8px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e63946, #c82333);
+            color: #ffffff;
+            font-size: 15px;
+            box-shadow: 0 5px 12px rgba(230, 57, 70, 0.2);
+        }
+
+        .btn-full:hover,
+        .btn-purple:hover {
+            background: linear-gradient(135deg, #2878ce, #175ca8);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 9px;
+        }
+
+        .btn-secondary,
+        .btn-sencodary {
+            background: #f7faff;
+            color: #2878ce;
+            border: 1px solid #dce8f5;
+        }
+
+        .btn-secondary:hover,
+        .btn-sencodary:hover {
+            background: #eef5ff;
+            color: #e63946;
+            border-color: #e63946;
+            transform: translateY(-1px);
+        }
+
+        .btn-success,
+        .btn-sucess {
+            background: linear-gradient(135deg, #2878ce, #175ca8);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(40, 120, 206, 0.2);
+        }
+
+        .btn-success:hover,
+        .btn-sucess:hover {
+            background: linear-gradient(135deg, #e63946, #c82333);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger-sm {
+            background: #fff0f0;
+            color: #e63946;
+            border: 1px solid #f5c2c7;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .btn-danger-sm:hover {
+            background: #e63946;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .search-bar {
+            margin-bottom: 14px;
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #f7faff;
+            color: #34445a;
+            border: 1px solid #dce8f5;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .chip:hover {
+            border-color: #2878ce;
+            color: #2878ce;
+        }
+
+        .chip.active {
+            background: linear-gradient(135deg, #e63946, #c82333);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.2);
+        }
+
+        .estoque-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .estoque-table thead th {
+            text-align: left;
+            font-size: 13px;
+            font-weight: 800;
+            color: #34445a;
+            padding: 12px 12px;
+            border-bottom: 2px solid #edf1f5;
+            background: #f7faff;
+        }
+
+        .estoque-table tbody tr {
+            border-bottom: 1px solid #edf1f5;
+            transition: 0.25s;
+        }
+
+        .estoque-table tbody tr:hover {
+            background: #f7faff;
+        }
+
+        .estoque-table tbody td {
+            padding: 13px 12px;
+            vertical-align: middle;
+        }
+
+        .med-name {
+            font-weight: 700;
+            color: #263445;
+            font-size: 14px;
+        }
+
+        .med-cat {
+            font-size: 12px;
+            font-weight: 600;
+            color: #718096;
+            background: #f7faff;
+            border: 1px solid #dce8f5;
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .stock-ok {
+            background: #ecfdf3;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .stock-low {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .stock-critical {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+        }
+
+        .stock-empty {
+            background: #fff0f0;
+            color: #e63946;
+            border: 1px solid #fecaca;
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: #718096;
+        }
+
+        .empty-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .hist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f7faff;
+            border: 1px solid #dce8f5;
+            border-left: 4px solid #2878ce;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            transition: 0.25s;
+        }
+
+        .hist-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .hist-item:hover {
+            border-left-color: #e63946;
+            box-shadow: 0 5px 15px rgba(40, 80, 130, 0.1);
+        }
+
+        .hist-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+            background: #eef5ff;
+            border: 1px solid #dce8f5;
+        }
+
+        .hist-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .hist-med {
+            font-size: 14px;
+            font-weight: 700;
+            color: #263445;
+        }
+
+        .hist-sub {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        .hist-qty-pos {
+            font-size: 13px;
+            font-weight: 800;
+            color: #15803d;
+            background: #ecfdf3;
+            border: 1px solid #bbf7d0;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(38, 52, 69, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 2px solid #e3eaf2;
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 16px 40px rgba(35, 70, 110, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 7px;
+            background: linear-gradient(90deg, #e63946 50%, #2878ce 50%);
+        }
+
+        .modal-title,
+        .modal-tilte {
+            font-size: 20px;
+            font-weight: 800;
+            color: #263445;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #edf1f5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #263445;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(35, 70, 110, 0.22);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: 0.3s;
+            z-index: 2000;
+            max-width: 380px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-success {
+            background: #15803d;
+        }
+
+        .toast-error {
+            background: #e63946;
+        }
+
+        .toast-warning {
+            background: #2878ce;
+        }
+
+        @media (max-width: 980px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding-bottom: 28px;
+            }
+
+            .navbar {
+                padding: 14px 16px;
+            }
+
+            .nav-brand h1 {
+                font-size: 18px;
+            }
+
+            .conteiner {
+                padding: 0 12px;
+                margin-top: 18px;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .card-header,
+            .card-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .card-header h2 {
+                font-size: 17px;
+            }
+
+            .action-row {
+                flex-wrap: wrap;
+            }
+
+            .toast {
+                left: 14px;
+                right: 14px;
+                bottom: 14px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-brand">
+            <div class="logo-icon">
+                <img src="./image/logo.png" alt="Logo do Hospital Pro">
+            </div>
+            <div>
+                <h1>Hospital Pokémon - Almoxarifado</h1>
+                <span>Gestão de Entrada e Controle de Estoque</span>
+            </div>
+        </div>
+        <div class="nav-user">
+            <span class="user-pill" id="nomeUsuario">Almoxarifado</span>
+            <a href="index.html" class="btn-nav">← Voltar ao início</a>
+        </div>
+    </header>
+
+    <div class="conteiner">
+
+        <div class="alerta-estoque" id="alertaEstoque" style="display: none">
+            <strong>Atenção</strong> <span id="alertaTexto"></span>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon purple">caixa</div>
+                <div>
+                    <div class="stat-value" id="statItens">_</div>
+                    <div class="stat-label">Tipos Cadastros</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">🟢</div>
+                <div>
+                    <div class="stat-value" id="statOk">_</div>
+                    <div class="stat-label">Estoque Normal</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">⚠️</div>
+                <div>
+                    <div class="stat-value" id="statBaixo">_</div>
+                    <div class="stat-label">Estoque 10</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">🚫</div>
+                <div>
+                    <div class="stat-value" id="statZerado">-</div>
+                    <div class="stat-label">Zerados / Esgotados</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="main-grid">
+
+            <!-- COLUNA ESQUERDA: FORMULARIO ENTRADA -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Entrada de medicamentos</h2>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Tabs: Novo ou Repor -->
+                        <div class="entrada-tabs">
+                            <button class="tab-btn active" id="tabNovo" onclick="setTab('novo')">Novo
+                                Medicamento</button>
+                            <button class="tab-bnt" id="tabRepor" onclick="setTab('repor')">Repor Existente</button>
+                        </div>
+
+                        <!-- PAINEL : Cadastrar Novo -->
+                        <div id="painelNovo">
+                            <div class="form-group">
+                                <label for="emNome">Nome do Medicamento</label>
+                                <input type="text" id="emNome" class="form-control" placeholder="Ex: Paracetamol 750mg"
+                                    autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="emQtd">Quantidade <small>(unidades e adicionar)</small></label>
+                                <input type="number" id="emQtd" class="form-control" value="10" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="emUnidade">Tipo de Unidade</label>
+                                <select id="emUnidade" class="form-control">
+                                    <option value="comprimidos">Comprimidos</option>
+                                    <option value="cápsulas">Cápsulas</option>
+                                    <option value="frascos">Frascos</option>
+                                    <option value="ampolas">ampolas</option>
+                                    <option value="sachês">Sachês</option>
+                                    <option value="unidades">Unidades</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="emCategoria">Categoria Farmalogica</label>
+                                <select id="emCategoria" class="form-control">
+                                    <option value="Analgesico/Antipirético">Analgesico/Antipirético</option>
+                                    <option value="Antibiótico">Antibiótico</option>
+                                    <option value="Anti-inflamatório">Anti-inflamatório</option>
+                                    <option value="Antialérgico">Antialérgico</option>
+                                    <option value="Protetor Gástrico">Protetor Gástrico</option>
+                                    <option value="Antiespasmódico">Antiespasmódico</option>
+                                    <option value="Antiemético">Antiemético</option>
+                                    <option value="Solução">Solução</option>
+                                    <option value="Vitamina/Suplemento">Vitamina/Suplemento</option>
+                                    <option value="Geral">Geral</option>
+                                </select>
+                            </div>
+                            <button class="btn-full btn-purple" onclick="darEntrada()">📥Registrar Entrada no
+                                Estoque</button>
+                        </div>
+                        <!-- PAINEL : Repor Existente -->
+                        <div id="painelRepor" style="display: none;">
+                            <div class="form-group">
+                                <label for="selReporMed">Selecionar Medicamento</label>
+                                <select id="selReporMed" class="form-control">
+                                    <option value="">-- Selecione --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="reporQtd">Quantidade a Adicionar</label>
+                                <input type="number" id="reporQtd" class="form-control" value="10" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="reporObs">Observaçao <small>(opcional)</small></label>
+                                <input type="text" id="reporObs" class="form-control" placeholder="Ex:
+        Nota fiscal NF -001">
+                            </div>
+                            <button class="btn-full btn-purple" onclick="reporEstoque()">Adicionar ao Estoque
+                                Existente</button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Historico De Entrada -->
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h2>Últimas Entradas Registradas</h2>
+                        <button class="btn-sm btn-secondary" onclick="carregarHistorico()" title="Atualizar histórico">↻</button>
+                    </div>
+                    <div class="card-body" id="historicoEntradas">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <p>Nenhuma entrada resgistrada ainda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Estoque Atual -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Estoque Atual de Medicamentos</h2>
+                        <button class="btn-sm btn-secondary" onclick="carregarEstoque()">Atualizar</button>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="search-bar">
+                            <input type="text" class="search-input" id="buscaMed" placeholder="Buscar medicamento..." oninput="filtrarTabela()">
+                        </div>
+
+                        <div class="filter-chips" id="filterChips">
+                            <span class="chip active" onclick="setFiltro('todos', this)">Todos</span>
+                        </div>
+
+                        <div style="overflow-x: auto;">
+                            <table class="estoque-table">
+                                <thead>
+                                    <tr>
+                                        <th>Medicamentos</th>
+                                        <th>Categoria</th>
+                                        <th>Disponivel</th>
+                                        <th>Unidade</th>
+                                        <th style="text-align: right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableEstoque">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state">
+                                                <div class="empty-icon">⏳</div>
+                                                <p>Carregando...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal: Editar quantidade manualmente -->
+    <div class="modal-overlay" id="modalEditar">
+        <div class="modal-box">
+            <div class="modal-title">Editar Estoque</div>
+            <div class="form-group">
+                <label id="modalMedNome" style="font-size: 15px; color: var(--dark); margin-bottom: 12px; display: block;"></label>
+                <label>Quantidade a adicionar (negativo para remover):</label>
+                <input type="number" id="modalQtd" class="form-control" value="10">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-sm btn-secondary" style="padding: 11px;" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-sm btn-success" style="padding: 11px; flex: 2;" onclick="confirmarEdicao()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let estoqueGlobal = [];
+        let filtroAtivo = "todos";
+        let editandoId = null;
+        let historicoEntradas = [];
+
+        const usuario = JSON.parse(localStorage.getItem("hospitalar_user") || "{}");
+        if (usuario.nome) {
+            document.getElementById("nomeUsuario").textContent = "📦" + usuario.nome;
+        }
+
+        // TOAST
+        function showToast(msg, tipo = "success") {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.className = `toast toast-${tipo} show`;
+            setTimeout(() => {
+                t.className = "toast";
+            }, 4000);
+        }
+
+        // TABS
+        function setTab(tab) {
+            document.getElementById("painelNovo").style.display =
+                tab === "novo" ? "block" : "none";
+
+            document.getElementById("painelRepor").style.display =
+                tab === "repor" ? "block" : "none";
+
+            document.getElementById("tabNovo").className = "tab-btn" +
+                (tab === "novo" ? " active" : "");
+
+            document.getElementById("tabRepor").className = "tab-btn" +
+                (tab === "repor" ? " active" : "");
+
+            if (tab === "repor") preencherSelectRepor();
+        }
+
+        // CARREGAR ESTOQUE
+        function carregarEstoque() {
+            fetch("/estoque")
+                .then(r => r.json())
+                .then(data => {
+                    estoqueGlobal = data;
+                    atualizarStats(data);
+                    renderizarFiltros(data);
+                    renderizarTabela(data);
+                    verificarAlertas(data);
+                })
+                .catch(() => showToast("Erro ao carregar estoque", "error"));
+        }
+
+        // STATS
+        function atualizarStats(data) {
+            document.getElementById("statItens").textContent = data.length;
+            document.getElementById("statOk").textContent =
+                data.filter(m => m.quantidade > 10).length;
+            document.getElementById("statBaixo").textContent =
+                data.filter(m => m.quantidade > 0 && m.quantidade <= 10).length;
+            document.getElementById("statZerado").textContent =
+                data.filter(m => m.quantidade === 0).length;
+        }
+
+        function verificarAlertas(data) {
+            const baixos = data.filter(m => m.quantidade > 0 && m.quantidade <= 10);
+            const zerados = data.filter(m => m.quantidade === 0);
+            const el = document.getElementById("alertaEstoque");
+            const msgs = [];
+
+            if (zerados.length) {
+                msgs.push(`${zerados.length} medicamento(s) zerados(s): ${zerados.map(m => m.nome).join(", ")}`);
+            }
+
+            if (baixos.length) {
+                msgs.push(`${baixos.length} com estoque baixo`);
+            }
+
+            if (msgs.length) {
+                document.getElementById("alertaTexto").textContent =
+                    msgs.join(" | ") + " - repor com urgência!";
+                el.style.display = "flex";
+            } else {
+                el.style.display = "none";
+            }
+        }
+
+        // FILTROS
+        function renderizarFiltros(data) {
+            const cats = [...new Set(data.map(m => m.categoria).filter(Boolean))];
+            const el = document.getElementById("filterChips");
+            el.innerHTML = `<span class="chip ${filtroAtivo === "todos" ? "active" : ""}" onclick="setFiltro('todos', this)">Todos</span>`;
+            cats.forEach(c => {
+                const categoriaEscapada = c.replace(/'/g, "\\'");
+                el.innerHTML += `<span class="chip ${filtroAtivo === c ? "active" : ""}" onclick="setFiltro('${categoriaEscapada}', this)">${c}</span>`;
+            });
+        }
+
+        function setFiltro(cat, el) {
+            filtroAtivo = cat;
+            document.querySelectorAll(".chip").forEach(c =>
+                c.classList.remove("active"));
+            el.classList.add("active");
+            filtrarTabela();
+        }
+
+        function filtrarTabela() {
+            const busca = document.getElementById("buscaMed").value.toLowerCase();
+            const filtrados = estoqueGlobal.filter(m => {
+                const matchCat = filtroAtivo === "todos" || m.categoria === filtroAtivo;
+                const matchBusc = String(m.nome || "").toLowerCase().includes(busca) ||
+                    String(m.categoria || "").toLowerCase().includes(busca);
+                return matchCat && matchBusc;
+            });
+            renderizarTabela(filtrados);
+        }
+
+        // Renderizar Tabela
+        function getStockClass(q) {
+            if (q === 0) return "stock-empty";
+            if (q <= 5) return "stock-critical";
+            if (q <= 10) return "stock-low";
+            return "stock-ok";
+        }
+
+        function getStockIcon(q) {
+            if (q === 0) return "🚫";
+            if (q <= 5) return "🔴";
+            if (q <= 10) return "🟡";
+            return "🟢";
+        }
+
+        function renderizarTabela(data) {
+            const body = document.getElementById("tableEstoque");
+            if (!data || data.length === 0) {
+                body.innerHTML = `<tr><td colspan="5"><div
+                    class="empty-state"><div class="empty-icon">📦</div><p>Nenhum medicamento encontrado.</p></div></td></tr>`;
+                return;
+            }
+            body.innerHTML = data.map(m => `
+                <tr>
+                    <td>
+                        <div class="med-name">${m.nome}</div>
+                    </td>
+                    <td><div class="med-cat">${m.categoria || "_"}</div></td>
+                    <td>
+                        <span class="stock-badge ${getStockClass(m.quantidade)}">
+                            ${getStockIcon(m.quantidade)} ${m.quantidade}
+                        </span>
+                    </td>
+                    <td style="color:var(--slate-500); font-size:13px">${m.unidade || "-"}</td>
+                    <td>
+                        <div class="action-row">
+                            <button class="btn-sm btn-sucess" onclick="
+                                abrirModalEditar(${m.id}, '${m.nome.replace(/'/g, "\\'")}', ${m.quantidade})">
+                                ✏️Editar
+                            </button>
+                            <button class="btn-sm btn-danger-sm" onclick="removerMedicamento(${m.id},
+                                '${m.nome.replace(/'/g, "\\'")}')">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        //------------------------------------
+        //   DAR ENTRADA
+        //------------------------------------
+        function darEntrada() {
+            const nome = document.getElementById("emNome").value.trim();
+            const qtd = parseInt(document.getElementById("emQtd").value);
+            const unidade = document.getElementById("emUnidade").value;
+            const categoria = document.getElementById("emCategoria").value;
+
+            if (!nome) {
+                showToast("⚠️ Digite o nome do medicamento.", "warning");
+                return;
+            }
+
+            if (!Number.isFinite(qtd) || qtd < 1) {
+                showToast("⚠️ Digite uma quantidade válida.", "warning");
+                return;
+            }
+
+            fetch("/estoque", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nome,
+                    quantidade: qtd,
+                    unidade,
+                    categoria
+                })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.erro) {
+                        showToast("❌ " + data.erro, "error");
+                        return;
+                    }
+                    showToast("✅ Medicamento registrado com sucesso.", "success");
+                    document.getElementById("emNome").value = "";
+                    document.getElementById("emQtd").value = "10";
+
+                    historicoEntradas.unshift({
+                        tipo: "entrada",
+                        nome: data.nome,
+                        qtd,
+                        unidade: data.unidade,
+                        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+                        responsavel: usuario.nome || "Almoxarifado"
+                    });
+                    renderizarHistorico();
+                    carregarEstoque();
+                })
+                .catch(() => showToast("❌ Erro ao registrar entrada.", "error"));
+        }
+
+        //---------------------------
+        //REPOR EXISTENTE
+        //----------------------------
+        function preencherSelectRepor() {
+            const sel = document.getElementById("selReporMed");
+            sel.innerHTML = `<option value="">-- Selecione --</option>`;
+            estoqueGlobal.forEach(m => {
+                const opt = document.createElement("option");
+                opt.value = m.id;
+                opt.textContent = `${m.nome} (atual:${m.quantidade} ${m.unidade})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function reporEstoque() {
+            const id = document.getElementById("selReporMed").value;
+            const qtd = parseInt(document.getElementById("reporQtd").value);
+
+            if (!id) {
+                showToast("⚠️ Selecione um medicamento.", "warning");
+                return;
+            }
+
+            if (!qtd || qtd <= 0) {
+                showToast("⚠️ Quantidade invalida.", "warning");
+                return;
+            }
+
+            const med = estoqueGlobal.find(m => m.id == id);
+
+            fetch(`/estoque/${id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ quantidade: qtd })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    showToast(`✅ + ${qtd} ${data.unidade} adicionados! Novo total: ${data.quantidade}`, "success");
+                    document.getElementById("reporQtd").value = "10";
+                    document.getElementById("reporObs").value = "";
+
+                    historicoEntradas.unshift({
+                        tipo: "reposicao",
+                        nome: data.nome,
+                        qtd,
+                        unidade: data.unidade,
+                        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+                        responsavel: usuario.nome || "Almoxarifado"
+                    });
+                    renderizarHistorico();
+                    carregarEstoque();
+                })
+                .catch(() => showToast("❌ Erro ao repor estoque", "error"));
+        }
+
+        //-----------------------------------------------
+        //MODAL EDITAR QUANTIDADE
+        //-----------------------------------------------
+        function abrirModalEditar(id, nome, qtdAtual) {
+            editandoId = id;
+            document.getElementById("modalMedNome").textContent =
+                `💊 ${nome} - Estoque atual: ${qtdAtual}`;
+            document.getElementById("modalQtd").value = "10";
+            document.getElementById("modalEditar").classList.add("open");
+        }
+
+        function fecharModal() {
+            document.getElementById("modalEditar").classList.remove("open");
+            editandoId = null;
+        }
+
+        function confirmarEdicao() {
+            const qtd = parseInt(document.getElementById("modalQtd").value);
+            if (isNaN(qtd)) {
+                showToast("⚠️ Digite um numero valido.", "warning");
+                return;
+            }
+            fetch(`/estoque/${editandoId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ quantidade: qtd })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    const acao = qtd > 0 ? `+${qtd}` : `${qtd}`;
+                    showToast(`✅ ${acao} ${data.unidade}. Novo total: ${data.quantidade}`, "success");
+                    fecharModal();
+                    carregarEstoque();
+                })
+                .catch(() => showToast("❌ Erro ao atualizar", "error"));
+        }
+
+        //_______________________
+        //REMOVER MEDICAMENTO
+        //_______________________
+        function removerMedicamento(id, nome) {
+            if (!confirm(`Tem certeza que deseja REMOVER "${nome}" do estoque ?\nEsta ação não pode ser desfeita.`)) return;
+
+            fetch(`/estoque/${id}`, { method: "DELETE" })
+                .then(r => r.json())
+                .then(() => {
+                    showToast(`🗑️"${nome}" removido do estoque.`, "success");
+                    carregarEstoque();
+                })
+                .catch(() => showToast("❌ Erro ao remover.", "error"));
+        }
+
+        //_______________________
+        //HISTORICO DE ENTRADAS (local)
+        //______________________
+        function carregarHistorico() {
+            renderizarHistorico();
+        }
+
+        function renderizarHistorico() {
+            const div = document.getElementById("historicoEntradas");
+            if (historicoEntradas.length === 0) {
+                div.innerHTML = `<div class="empty-state"><div
+                    class="empty-icon">📝</div><p>Nenhuma entrada registrada nesta sessão.</p></div>`;
+                return;
+            }
+            div.innerHTML = historicoEntradas.slice(0, 15).map(h => `
+                <div class="hist-item">
+                    <div class="hist-icon ${h.tipo === 'reposicao' ? 'entrada' : 'entrada'}">
+                        ${h.tipo === "reposicao" ? "📦" : "📤"}
+                    </div>
+                    <div class="hist-info">
+                        <div class="hist-med">${h.nome}</div>
+                        <div class="hist-sub">🕐 ${h.hora || "--:--"} - 👤 ${h.responsavel || "Almoxarifado"} - ${h.tipo === "reposicao" ? "Reposição" : "Novo cadastro"}</div>
+                    </div>
+                    <div class="hist-qty-pos">+${h.qtd} ${h.unidade || ""}</div>
+                </div>
+            `).join("");
+        }
+
+        //-----------------------------
+        //FECHAR MODAL AO CLICAR FORA
+        //-----------------------------
+        document.getElementById("modalEditar").addEventListener("click", function (e) {
+            if (e.target === this) {
+                fecharModal();
+            }
+        });
+
+        carregarEstoque();
+        renderizarHistorico();
+    </script>
+</body>
+
+</html>
